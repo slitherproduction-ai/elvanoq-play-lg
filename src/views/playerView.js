@@ -249,7 +249,8 @@
     this.userPaused = false;
     this.lastGoodPosition = content.resumePosition || 0;
     this.retryTimer.stop();
-    this.selectedControl = 1; this.renderSourceControl(); this.updateControlFocus();
+    this.selectedControl = this.keepSourceFocus && this.hasSources() ? 5 : 1; this.keepSourceFocus = false;
+    this.renderSourceControl(); this.updateControlFocus();
     if (P.isBlockedItem(content.category, content.id)) {
       this.stopVideo();
       this.hint.textContent = 'Conteúdo protegido. Valide o PIN em Ajustes para assistir.';
@@ -704,6 +705,8 @@
     if (!this.hasSources()) return;
     var sources = this.content.sources, index = 0;
     for (var i = 0; i < sources.length; i++) if (sources[i].id === this.content.id) { index = i; break; }
+    // Troca pedida pelo usuário: o foco fica no botão Fonte ao abrir a nova fonte.
+    this.keepSourceFocus = true;
     this.events.emit('sourceRequested', { item: sources[(index + 1) % sources.length], tried: {} });
   };
 
