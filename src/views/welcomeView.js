@@ -27,7 +27,7 @@
     var root = this.root = S.group(stage, { visible: false });
     root.className = (root.className ? root.className + ' ' : '') + 'wb';
     root.style.zIndex = '46';
-    S.rect(root, { x: 0, y: 0, w: 1920, h: 1080, color: '0x070B14FF' });
+    S.rect(root, { x: 0, y: 0, w: 1920, h: 1080, color: '0x080B11FF' });
     S.poster(root, { x: 0, y: 0, w: 1920, h: 1080, uri: 'images/elvanoq-login-tv-backdrop.jpg' });
     S.el(root, { x: 0, y: 0, w: 1920, h: 1080, css: 'background:radial-gradient(ellipse 46% 58% at 50% 50%,rgba(4,8,15,0.72) 0%,rgba(4,8,15,0.45) 60%,rgba(4,8,15,0) 100%)' });
     var box = this.box = S.el(root, { x: 0, y: 0, w: 1920, h: 1080, html:
@@ -35,9 +35,9 @@
         '<div class="wb-ring wb-in">' +
           '<div class="wb-halo"></div>' +
           '<svg class="wb-layer" width="330" height="330" viewBox="0 0 330 330"><circle cx="165" cy="165" r="' + R + '" fill="none" stroke="#10213A" stroke-width="3"></circle>' +
-            '<circle class="wb-progress" cx="165" cy="165" r="' + R + '" fill="none" stroke="#00D7FF" stroke-width="6" stroke-linecap="round" transform="rotate(-90 165 165)" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"></circle></svg>' +
-          '<div class="wb-layer wb-orbit"><svg width="330" height="330" viewBox="0 0 330 330"><circle cx="165" cy="165" r="126" fill="none" stroke="#1E3654" stroke-width="2" stroke-dasharray="3 15" stroke-linecap="round"></circle></svg></div>' +
-          '<div class="wb-layer wb-comet"><svg width="330" height="330" viewBox="0 0 330 330"><defs><linearGradient id="wbComet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00D7FF" stop-opacity="0"></stop><stop offset="1" stop-color="#7FEBFF" stop-opacity="1"></stop></linearGradient></defs>' +
+            '<circle class="wb-progress" cx="165" cy="165" r="' + R + '" fill="none" stroke="#7FB2FF" stroke-width="6" stroke-linecap="round" transform="rotate(-90 165 165)" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"></circle></svg>' +
+          '<div class="wb-layer wb-orbit"><svg width="330" height="330" viewBox="0 0 330 330"><circle cx="165" cy="165" r="126" fill="none" stroke="#232A36" stroke-width="2" stroke-dasharray="3 15" stroke-linecap="round"></circle></svg></div>' +
+          '<div class="wb-layer wb-comet"><svg width="330" height="330" viewBox="0 0 330 330"><defs><linearGradient id="wbComet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7FB2FF" stop-opacity="0"></stop><stop offset="1" stop-color="#7FB2FF" stop-opacity="1"></stop></linearGradient></defs>' +
             '<path d="M165 21 A144 144 0 0 1 309 165" fill="none" stroke="url(#wbComet)" stroke-width="6" stroke-linecap="round"></path><circle cx="309" cy="165" r="7" fill="#E6FBFF"></circle></svg></div>' +
           '<div class="wb-layer wb-sat"><svg width="330" height="330" viewBox="0 0 330 330"><circle cx="165" cy="39" r="4.5" fill="#2F6BFF"></circle></svg></div>' +
           '<div class="wb-mark"></div>' +

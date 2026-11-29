@@ -16,9 +16,9 @@
     var self = this;
     this.stage = stage;
     var root = this.activation = S.group(stage, { className: 'layer' });
-    S.rect(root, { x: 0, y: 0, w: 1920, h: 1080, color: '0x070B14FF' });
+    S.rect(root, { x: 0, y: 0, w: 1920, h: 1080, color: '0x080B11FF' });
     S.poster(root, { x: 0, y: 0, w: 1920, h: 1080, uri: 'images/elvanoq-login-tv-backdrop.jpg' });
-    S.el(root, { x: 0, y: 0, w: 1920, h: 1080, css: 'background:linear-gradient(90deg,rgba(7,11,20,0.96) 0%,rgba(7,11,20,0.88) 38%,rgba(7,11,20,0.35) 70%,rgba(7,11,20,0) 100%)' });
+    S.el(root, { x: 0, y: 0, w: 1920, h: 1080, css: 'background:linear-gradient(90deg,rgba(8,11,17,0.96) 0%,rgba(8,11,17,0.88) 38%,rgba(8,11,17,0.35) 70%,rgba(8,11,17,0) 100%)' });
     // Redesign (canvas "Proposta visual Login e Ativação", tela 3): coluna
     // à esquerda com passos, código e ações; QR num cartão à direita.
     S.poster(root, { x: 96, y: 64, w: 400, h: 80, uri: 'images/elvanoq-logo-tagline.png', mode: 'fit' }).style.backgroundPosition = 'left center';
@@ -37,30 +37,30 @@
     var clock = document.createElement('div');
     clock.style.cssText = 'margin-left:36px;text-align:right';
     this.clockTime = document.createElement('div');
-    this.clockTime.style.cssText = 'font-size:44px;line-height:54px;font-weight:600;color:#f4f8ff';
+    this.clockTime.style.cssText = 'font-size:44px;line-height:54px;font-weight:600;color:#eef2f8';
     this.clockDate = document.createElement('div');
-    this.clockDate.style.cssText = 'font-size:20px;line-height:28px;color:#9aa6bd';
+    this.clockDate.style.cssText = 'font-size:20px;line-height:28px;color:#8c97a8';
     clock.appendChild(this.clockTime); clock.appendChild(this.clockDate);
     top.appendChild(clock);
-    S.label(root, { x: 96, y: 246, w: 900, h: 26, text: 'ACESSO SEGURO', size: 18, weight: 700, color: '0x00D7FFFF', css: 'letter-spacing:0.11em' });
+    S.label(root, { x: 96, y: 246, w: 900, h: 26, text: 'ACESSO SEGURO', size: 18, weight: 700, color: '0x7FB2FFFF', css: 'letter-spacing:0.11em' });
     this.headline = S.label(root, { x: 96, y: 282, w: 1000, h: 84, text: 'Ative sua TV', size: 72, weight: 700, css: 'letter-spacing:-0.021em' });
-    this.description = S.label(root, { x: 96, y: 374, w: 1000, h: 36, size: 24, color: '0xC9D2E3FF', text: 'Vincule esta TV ao Portal ELVANOQ Play em três passos.' });
+    this.description = S.label(root, { x: 96, y: 374, w: 1000, h: 36, size: 24, color: '0xB8C1CEFF', text: 'Vincule esta TV ao Portal ELVANOQ Play em três passos.' });
     var steps = ['Aponte a câmera para o QR ou acesse elvanoqplay.app', 'Informe o código desta TV', 'A TV ativa sozinha em alguns segundos'];
     for (var i = 0; i < 3; i++) {
-      S.el(root, { x: 96, y: 446 + i * 66, w: 44, h: 44, text: String(i + 1), css: 'border-radius:22px;background:#1a2438;color:#00d7ff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center' });
-      S.label(root, { x: 160, y: 446 + i * 66, w: 900, h: 44, text: steps[i], size: 24, valign: 'center', color: '0xF4F8FFFF' });
+      S.el(root, { x: 96, y: 446 + i * 66, w: 44, h: 44, text: String(i + 1), css: 'border-radius:22px;background:#1a1f29;color:#7fb2ff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center' });
+      S.label(root, { x: 160, y: 446 + i * 66, w: 900, h: 44, text: steps[i], size: 24, valign: 'center', color: '0xEEF2F8FF' });
     }
     S.el(root, { x: 96, y: 672, w: 760, h: 114, className: 'act-code' });
-    S.label(root, { x: 126, y: 690, w: 700, h: 24, text: 'CÓDIGO DESTA TV', size: 16, weight: 700, color: '0x9AA6BDFF', css: 'letter-spacing:0.125em' });
+    S.label(root, { x: 126, y: 690, w: 700, h: 24, text: 'CÓDIGO DESTA TV', size: 16, weight: 700, color: '0x8C97A8FF', css: 'letter-spacing:0.125em' });
     // Código numa linha só (redesign).
     this.deviceCode = S.label(root, { x: 126, y: 720, w: 700, h: 48, size: 36, weight: 700, css: 'white-space:nowrap;letter-spacing:0.03em' });
     this.qrGroup = S.group(root, { className: 'layer', visible: false });
-    S.el(this.qrGroup, { x: 1300, y: 330, w: 460, h: 480, css: 'border-radius:28px;background:#0e1524' });
+    S.el(this.qrGroup, { x: 1300, y: 330, w: 460, h: 480, css: 'border-radius:28px;background:#10151f' });
     S.el(this.qrGroup, { x: 1380, y: 370, w: 300, h: 300, css: 'background:#fff;border-radius:18px' });
     // 33 módulos x 8 px = 264 px, centrado no quadro branco de 300 px.
     this.qrHolder = S.el(this.qrGroup, { x: 1398, y: 388, w: 264, h: 264, css: 'display:flex;align-items:center;justify-content:center' });
-    S.label(this.qrGroup, { x: 1300, y: 690, w: 460, h: 30, text: 'Aponte a câmera do celular', size: 20, align: 'center', color: '0xC9D2E3FF' });
-    S.label(this.qrGroup, { x: 1300, y: 736, w: 460, h: 36, text: 'elvanoqplay.app', size: 26, weight: 700, align: 'center', color: '0x00D7FFFF' });
+    S.label(this.qrGroup, { x: 1300, y: 690, w: 460, h: 30, text: 'Aponte a câmera do celular', size: 20, align: 'center', color: '0xB8C1CEFF' });
+    S.label(this.qrGroup, { x: 1300, y: 736, w: 460, h: 36, text: 'elvanoqplay.app', size: 26, weight: 700, align: 'center', color: '0x7FB2FFFF' });
     // Ações: botão principal e dois atalhos menores (foco por ↑/↓/←/→).
     this.button = S.el(root, { x: 96, y: 808, w: 760, h: 76, className: 'act-primary' });
     this.shortcuts = [
@@ -75,29 +75,29 @@
       (function (index) { self.actions[index].addEventListener('click', function () { self.actionIndex = index; self.updateActionFocus(); self.runAction(); }); }(k));
     }
     this.statusDot = S.el(root, { x: 96, y: 1006, w: 12, h: 12, className: 'status-dot pulse' });
-    this.status = S.label(root, { x: 120, y: 992, w: 1000, h: 40, text: 'Preparando ativação…', size: 20, valign: 'center', color: '0xC9D2E3FF' });
+    this.status = S.label(root, { x: 120, y: 992, w: 1000, h: 40, text: 'Preparando ativação…', size: 20, valign: 'center', color: '0xB8C1CEFF' });
     S.label(root, { x: 1224, y: 994, w: 600, h: 36, text: 'ELVANOQ · LG webOS · Versão ' + EP.VERSION, size: 18, align: 'right', valign: 'center', color: '0x7F8BA3FF' });
     this.updateActionFocus();
     // Aviso de teste encerrado (Roku 1.0.1): sem pagamento nem link externo.
     var ov = this.expiredOverlay = S.group(root, { className: 'layer', visible: false });
-    S.rect(ov, { x: 0, y: 0, w: 1920, h: 1080, color: '0x02070DEB' });
+    S.rect(ov, { x: 0, y: 0, w: 1920, h: 1080, color: '0x05070BEB' });
     S.el(ov, { x: 300, y: 150, w: 1320, h: 780, css: 'border-radius:28px;background:#0b121e;border:1px solid rgba(190,220,255,0.2)' });
     S.poster(ov, { x: 810, y: 196, w: 300, h: 100, uri: 'images/elvanoq-wordmark-white.png', mode: 'fit' });
     S.label(ov, { x: 300, y: 330, w: 1320, h: 60, text: 'Seu teste gratuito terminou', size: 44, weight: 700, align: 'center' });
-    S.label(ov, { x: 420, y: 400, w: 1080, h: 72, size: 24, lineHeight: 34, lines: 2, align: 'center', color: '0xB8C4D6FF', text: 'Este aparelho ainda não possui uma licença ativa. Assim que a licença for ativada, a TV libera o acesso automaticamente.' });
-    S.label(ov, { x: 300, y: 506, w: 1320, h: 26, text: 'CÓDIGO DESTE APARELHO', size: 18, weight: 700, align: 'center', color: '0x8894A8FF', css: 'letter-spacing:0.12em' });
-    S.el(ov, { x: 560, y: 544, w: 800, h: 104, css: 'box-sizing:border-box;border-radius:18px;background:#0e1524' });
+    S.label(ov, { x: 420, y: 400, w: 1080, h: 72, size: 24, lineHeight: 34, lines: 2, align: 'center', color: '0xB8C1CEFF', text: 'Este aparelho ainda não possui uma licença ativa. Assim que a licença for ativada, a TV libera o acesso automaticamente.' });
+    S.label(ov, { x: 300, y: 506, w: 1320, h: 26, text: 'CÓDIGO DESTE APARELHO', size: 18, weight: 700, align: 'center', color: '0x8C97A8FF', css: 'letter-spacing:0.12em' });
+    S.el(ov, { x: 560, y: 544, w: 800, h: 104, css: 'box-sizing:border-box;border-radius:18px;background:#10151f' });
     this.expiredCode = S.label(ov, { x: 563, y: 547, w: 794, h: 98, size: 34, weight: 700, align: 'center', valign: 'center', css: 'white-space:nowrap' });
-    this.expiredInfo = S.label(ov, { x: 300, y: 672, w: 1320, h: 30, size: 20, align: 'center', color: '0x8894A8FF' });
-    S.el(ov, { x: 740, y: 738, w: 440, h: 72, text: 'OK   •   Verificar agora', css: 'border-radius:28px;background:#f4f8ff;color:#070b14;font-size:24px;font-weight:600;display:flex;align-items:center;justify-content:center;white-space:pre' });
-    S.label(ov, { x: 300, y: 852, w: 1320, h: 28, text: 'Voltar   •   Sair do aplicativo', size: 18, align: 'center', color: '0x8894A8FF', css: 'white-space:pre' });
+    this.expiredInfo = S.label(ov, { x: 300, y: 672, w: 1320, h: 30, size: 20, align: 'center', color: '0x8C97A8FF' });
+    S.el(ov, { x: 740, y: 738, w: 440, h: 72, text: 'OK   •   Verificar agora', css: 'border-radius:28px;background:#eef2f8;color:#080b11;font-size:24px;font-weight:600;display:flex;align-items:center;justify-content:center;white-space:pre' });
+    S.label(ov, { x: 300, y: 852, w: 1320, h: 28, text: 'Voltar   •   Sair do aplicativo', size: 18, align: 'center', color: '0x8C97A8FF', css: 'white-space:pre' });
 
     this.updateClock();
     this.clockTimer = new EP.Timer(20, true, function () { self.updateClock(); });
     this.clockTimer.start();
 
     this.shell = new EP.AppShell(stage, this);
-    this.loading = S.el(stage, { x: 1300, y: 990, w: 560, h: 56, visible: false, css: 'display:flex;align-items:center;justify-content:center;padding:0 24px;border-radius:28px;background:rgba(17,27,45,0.92);border:1px solid rgba(190,222,255,0.16);font-size:20px;color:#c9d3e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:40' });
+    this.loading = S.el(stage, { x: 1300, y: 990, w: 560, h: 56, visible: false, css: 'display:flex;align-items:center;justify-content:center;padding:0 24px;border-radius:28px;background:rgba(20,26,38,0.92);border:1px solid rgba(238,242,248,0.16);font-size:20px;color:#b8c1ce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:40' });
 
     // Bem-vindo de volta (welcomeView.js): TV licenciada com lista salva abre
     // nesta tela enquanto confere licença, servidor e catálogo.
@@ -230,7 +230,7 @@
 
   /* QR com o código desta TV (mesma URL do Roku). Sem matriz, some o QR. */
   MainScene.prototype.renderQr = function () {
-    var svg = EP.QrCode.qrSvg('https://elvanoqplay.app/adicionar-lista/?codigo=' + Portal.deviceCode(), 8, '#070b14');
+    var svg = EP.QrCode.qrSvg('https://elvanoqplay.app/adicionar-lista/?codigo=' + Portal.deviceCode(), 8, '#080b11');
     this.qrHolder.innerHTML = svg;
     S.show(this.qrGroup, !!svg);
   };
@@ -243,10 +243,10 @@
 
   // Cores do ponto de status como no setStatusTone do Roku.
   MainScene.prototype.setTone = function (tone) {
-    var colors = { error: '#ff5c72', waiting: '#ffb547', active: '#2ee59d', connecting: '#00d7ff' };
+    var colors = { error: '#ff5a5f', waiting: '#ffb547', active: '#2ee59d', connecting: '#7fb2ff' };
     this.statusDot.style.background = colors[tone] || colors.connecting;
     S.toggle(this.statusDot, 'pulse', tone !== 'error');
-    this.status.style.color = tone === 'error' ? '#ffb3be' : '#f4f8ff';
+    this.status.style.color = tone === 'error' ? '#ffb3be' : '#eef2f8';
   };
 
   MainScene.prototype.settingsInfo = function () {
