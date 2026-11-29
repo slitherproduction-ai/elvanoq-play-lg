@@ -24,7 +24,7 @@
   EP.premiumPage = premiumPage;
   EP.premiumGroupLabel = groupLabel;
 
-  var ROW_STEP = 72;
+  var ROW_STEP = 66; // onze linhas (com DNS seguro) acima do rodapé
   var ROWS = [
     { group: 'Lista', id: 'sync', title: 'Sincronizar lista', sub: 'Busca no Portal a lista salva para esta TV', icon: 'refresh', detail: 'Atualiza a lista cadastrada no Portal ELVANOQ Play para esta TV. Use depois de trocar ou editar a lista no celular.' },
     { group: 'Lista', id: 'code', title: 'Entrar com código do servidor', sub: 'Código, usuário e senha do seu servidor', icon: 'key', detail: 'Conecta uma lista pelo código do servidor recebido no Portal. Usuário e senha ficam só na memória desta sessão.' },
@@ -32,6 +32,7 @@
     { group: 'Conteúdo', id: 'categories', title: 'Categorias visíveis', sub: 'Mostrar ou ocultar categorias desta lista', icon: 'grid', detail: 'Oculte categorias que você não usa. Elas somem das listas de categorias, de "Todos" e das grades. Vale só para a lista ativa.' },
     { group: 'Conteúdo', id: 'format', title: 'Formato do ao vivo', sub: 'OK alterna entre Automático, HLS e TS', icon: 'live', detail: 'No Automático, a TV lembra o formato que abriu nesta lista (HLS ou TS) e começa por ele nas próximas vezes e no zapping. Uma escolha manual sempre vence.' },
     { group: 'Conteúdo', id: 'join', title: 'Juntar qualidades', sub: 'OK liga ou desliga', icon: 'tv', detail: 'FHD, HD e SD do mesmo canal numa linha só, com o botão Fonte no player. Desligue se algum canal for agrupado errado: cada canal da lista volta a ter a sua linha.' },
+    { group: 'Conteúdo', id: 'dns', title: 'DNS seguro', sub: 'OK alterna entre Automático, Google, Cloudflare e Desligado', icon: 'globe', detail: 'Usado quando a sua internet não encontra o servidor da lista. Só pergunta o endereço do servidor; a conexão continua saindo desta TV.' },
     { group: 'Sistema', id: 'language', title: 'Idioma', sub: 'Português, English ou Automático', icon: 'language', detail: 'Muda os textos do app. O áudio e as legendas dos vídeos continuam os da sua lista.' },
     { group: 'Sistema', id: 'account', title: 'Conta', sub: 'Excluir o login desta TV', icon: 'key', detail: 'Apaga os dados de acesso desta TV e volta para a tela de login.' },
     { group: 'Sistema', id: 'diagnostics', title: 'Diagnóstico', sub: 'Versão, lista, reprodução e conexão', icon: 'info', detail: 'Mostra o estado do aplicativo e testa a conexão com o Portal e com o servidor da lista. Nenhum endereço, usuário ou senha aparece aqui.' },
@@ -57,7 +58,6 @@
       row.querySelector('.pr-sub').textContent = def.sub;
       (function (index) { row.addEventListener('click', function () { self.selected = index; self.render(); self.activate(); }); }(i));
       this.rows.push(row);
-      // Dez linhas (com Juntar qualidades): passo de 72 px para caber acima do rodapé.
       y += ROW_STEP;
       if (i + 1 < ROWS.length && ROWS[i + 1].group !== def.group) y += 10;
     }
@@ -119,6 +119,7 @@
     if (id === 'categories') { var n = EP.CategoryVisibility.hiddenCount(); return n ? n + (n === 1 ? ' oculta' : ' ocultas') : 'Todas visíveis'; }
     if (id === 'format') return EP.LiveFormat.LABELS[EP.LiveFormat.mode()];
     if (id === 'join') return EP.ChannelGroups.enabled() ? 'Ligado' : 'Desligado';
+    if (id === 'dns') return EP.Dns ? EP.Dns.LABELS[EP.Dns.mode()] || 'Automático' : 'Automático';
     if (id === 'about') return 'Versão ' + EP.VERSION;
     if (id === 'language') { var lp = EP.I18n.preference(); return lp === 'en' ? 'English' : lp === 'pt' ? 'Português (Brasil)' : 'Automático'; }
     if (id === 'diagnostics') return '';
@@ -149,6 +150,14 @@
       EP.ChannelGroups.setEnabled(on);
       this.status.textContent = on ? 'Qualidades do mesmo canal numa linha.' : 'Cada canal da lista numa linha.';
       this.events.emit('visibilityChanged');
+      this.render();
+      return;
+    }
+    if (id === 'dns') {
+      if (!EP.Dns) return;
+      var dnsModes = ['auto', 'google', 'cloudflare', 'off'], dnsNext = dnsModes[(dnsModes.indexOf(EP.Dns.mode()) + 1) % dnsModes.length];
+      EP.Dns.setMode(dnsNext);
+      this.status.textContent = 'DNS seguro: ' + EP.Dns.LABELS[dnsNext] + '.';
       this.render();
       return;
     }

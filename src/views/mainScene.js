@@ -458,7 +458,7 @@
   MainScene.prototype.openKeyboard = function (opts) {
     this.endWelcome();
     if (this.dialog && !this.dialog.closed) this.dialog.close();
-    this.dialog = new EP.KeyboardDialog(this.stage, opts);
+    this.dialog = opts.fields && EP.FormDialog ? new EP.FormDialog(this.stage, opts) : new EP.KeyboardDialog(this.stage, opts);
     return this.dialog;
   };
 
@@ -485,17 +485,30 @@
     this.shell.show(false);
     this.setActivationVisible(true);
     this.status.textContent = 'Informe o código do servidor para continuar.';
+    // Redesign autoral: um formulário com código, usuário e senha (mesma
+    // validação e o mesmo caminho de antes) e as etapas da conexão.
     this.openKeyboard({
-      title: 'Código do servidor', message: 'Digite o código recebido no Portal.', buttons: ['Continuar', 'Cancelar'],
-      onButton: function (index, value) {
+      title: 'Entrar com código', message: 'Use o código recebido no Portal e o acesso da sua lista.',
+      fields: [{ label: 'Código do servidor' }, { label: 'Usuário' }, { label: 'Senha', secure: true }],
+      steps: ['Código', 'Servidor', 'Lista'],
+      buttons: ['Conectar', 'Cancelar'],
+      onButton: function (index, values, form) {
         if (index !== 0) { self.cancelServerCodeLogin(); return; }
-        var code = String(value || '').replace(/\s/g, '').toLowerCase();
-        if (!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(code)) { self.status.textContent = 'Código inválido. Confira o código e tente novamente.'; return; }
-        self.status.textContent = 'Validando o código do servidor…';
+        values = values || [];
+        var code = String(values[0] || '').replace(/\s/g, '').toLowerCase();
+        var username = EP.text(values[1]), password = values[2] || '';
+        var say = function (step, text, error) { self.status.textContent = text; if (form && form.setProgress) form.setProgress(step, text, error); };
+        if (!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(code)) { say(0, 'Código inválido. Confira o código e tente novamente.', true); if (form) form.focus(0); return; }
+        if (!username) { say(0, 'Informe o usuário do seu acesso.', true); if (form) form.focus(1); return; }
+        if (!password) { say(0, 'Informe a senha do seu acesso.', true); if (form) form.focus(2); return; }
+        say(1, 'Validando o código do servidor…');
         Portal.serverCodeResolve(code).then(function (r) {
-          if (!r.ok) { self.status.textContent = r.message || 'Não foi possível validar este código. Tente novamente.'; return; }
-          if (!r.host) { self.status.textContent = 'O Portal não retornou um servidor compatível.'; return; }
-          self.askCredentials(code, r.host);
+          if (form && form.closed) return;
+          if (!r.ok) { say(1, r.message || 'Não foi possível validar este código. Tente novamente.', true); return; }
+          if (!r.host) { say(1, 'O Portal não retornou um servidor compatível.', true); return; }
+          say(2, 'Abrindo a sua lista…');
+          if (form) form.close();
+          self.finishCodeLogin(code, r.host, username, password);
         });
       }
     });
@@ -512,16 +525,21 @@
           title: 'Senha da lista', message: 'Informe a senha do seu acesso.', buttons: ['Conectar', 'Cancelar'], secure: true,
           onButton: function (i, password) {
             if (i !== 0 || !password) { self.cancelServerCodeLogin(); return; }
-            var playlist = Portal.useManualPlaylist({ name: 'Acesso por código', sourceType: 'xtream', credentials: { host: host, username: username, password: password } });
-            Portal.pendingCodeLogin = { code: code, host: host, username: username, password: password };
-            EP.Registry.remove('login_removed');
-            self.codeLoginActive = false;
-            self.manualSession = true;
-            self.shell.applyPlaylist({ display_name: 'Acesso por código', server_code: code, playlist: playlist });
+            self.finishCodeLogin(code, host, username, password);
           }
         });
       }
     });
+  };
+
+  /* Fim do acesso por código: mesmo caminho do formulário e do fluxo antigo. */
+  MainScene.prototype.finishCodeLogin = function (code, host, username, password) {
+    var playlist = Portal.useManualPlaylist({ name: 'Acesso por código', sourceType: 'xtream', credentials: { host: host, username: username, password: password } });
+    Portal.pendingCodeLogin = { code: code, host: host, username: username, password: password };
+    EP.Registry.remove('login_removed');
+    this.codeLoginActive = false;
+    this.manualSession = true;
+    this.shell.applyPlaylist({ display_name: 'Acesso por código', server_code: code, playlist: playlist });
   };
 
   EP.MainScene = MainScene;

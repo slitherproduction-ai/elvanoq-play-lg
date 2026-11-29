@@ -466,3 +466,22 @@ video.sg-video::-webkit-media-controls { display: none !important; }
 .source-panel .sp-tag { font-weight: 500; letter-spacing: 0; background: transparent; color: var(--accent); }
 .source-panel .sp-row.focused .sp-tag { background: transparent; color: var(--accent); }
 .source-panel-arrow { border-top-color: #10151f; }
+
+/* Entrar com código (formulário): cartão no alto, campos curtos e o teclado da TV embaixo. */
+.kb-card.kb-form { left: 610px; top: 48px; width: 700px; padding: 40px 48px 36px; }
+.kb-form .kb-title { font-size: 36px; margin-bottom: 8px; }
+.kb-form .kb-message { font-size: 21px; margin-bottom: 22px; }
+.kb-steps { display: flex; gap: 12px; margin-bottom: 22px; }
+.kb-step { flex: 1; }
+.kb-step .kb-step-bar { display: block; height: 4px; border-radius: 2px; background: rgba(238, 242, 248, 0.14); }
+.kb-step .kb-step-name { display: block; margin-top: 8px; font-size: 18px; color: var(--muted); }
+.kb-step.now .kb-step-bar { background: #7fb2ff; }
+.kb-step.now .kb-step-name { color: var(--text); }
+.kb-step.done .kb-step-bar { background: #eef2f8; }
+.kb-field { display: block; margin-bottom: 14px; }
+.kb-field .kb-label { display: block; margin-bottom: 6px; font-size: 19px; color: var(--muted); }
+.kb-form .kb-input { width: 560px; height: 64px; font-size: 26px; padding: 0 22px; }
+.kb-status { min-height: 28px; margin-top: 4px; font-size: 20px; color: var(--muted); }
+.kb-status.error { color: #ff5a5f; }
+.kb-form .kb-buttons { margin-top: 18px; height: 64px; }
+.kb-form .kb-button { min-width: 200px; height: 60px; line-height: 56px; }

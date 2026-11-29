@@ -3,6 +3,14 @@
 (function (EP) {
   'use strict';
   EP.I18N_EN = {
+    "Entrar com código": "Sign in with code",
+    "Use o código recebido no Portal e o acesso da sua lista.": "Use the code from the Portal and your list's login.",
+    "Código": "Code",
+    "Conectar": "Connect",
+    "Abrindo a sua lista…": "Opening your list…",
+    "OK alterna entre Automático, Google, Cloudflare e Desligado": "OK switches between Automatic, Google, Cloudflare and Off",
+    "Usado quando a sua internet não encontra o servidor da lista. Só pergunta o endereço do servidor; a conexão continua saindo desta TV.": "Used when your internet can't find the list's server. It only asks for the server's address; the connection still leaves from this TV.",
+    "DNS seguro: {0}.": "Secure DNS: {0}.",
     "Destaque ELVANOQ": "ELVANOQ highlight",
     "Abrindo": "Opening",
     "Busca": "Search",
