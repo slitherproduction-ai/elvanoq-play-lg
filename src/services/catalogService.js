@@ -234,15 +234,31 @@
 
     /* Títulos de uma categoria. Resolve sempre: { ok, items, error? }. */
     loadCategory: function (xt, kind, category, limit) {
-      return EP.Http.get(apiUrl(xt, ACTIONS[kind], { category_id: category.id }), 45000).then(function (response) {
-        var body = EP.Http.json(response);
-        if (response.status < 200 || response.status >= 300 || !body || body.length === undefined) return { ok: false, items: [], error: 'Não foi possível carregar esta categoria. Tente novamente.' };
-        var items = R().xtreamCategoryItems(kind, xt.host, xt.username, xt.password, body, category.name, xt.liveExtension, limit || CATEGORY_LIMIT);
-        // Total do servidor (vai junto com a lista, inclusive no cache): a grade
-        // avisa quando a categoria passa do limite carregado.
-        items.serverTotal = body.length;
-        return { ok: true, items: items };
-      }, function () { return { ok: false, items: [], error: 'Não foi possível carregar esta categoria. Tente novamente.' }; });
+      var url = apiUrl(xt, ACTIONS[kind], { category_id: category.id });
+      function requestCategory(retry) {
+        return EP.Http.get(url, 45000).then(function (response) {
+          // O app webOS nativo acessa o servidor diretamente. Repetir uma vez
+          // apenas para falhas transitórias, sem passar vídeo por proxy.
+          if (retry && (response.status === 0 || response.status === 429 || response.status >= 500))
+            return requestCategory(false);
+          if (response.status < 200 || response.status >= 300)
+            return { ok: false, items: [], error: response.status === 401 || response.status === 403 ?
+              'Acesso ao catálogo recusado (HTTP ' + response.status + '). Confira o servidor da lista.' :
+              'Falha ao carregar categoria (HTTP ' + response.status + '). Tente novamente.' };
+          var body = EP.Http.json(response);
+          if (!body || body.length === undefined)
+            return { ok: false, items: [], error: 'O servidor retornou dados inválidos para esta categoria. Tente novamente.' };
+          var items = R().xtreamCategoryItems(kind, xt.host, xt.username, xt.password, body, category.name, xt.liveExtension, limit || CATEGORY_LIMIT);
+          items.serverTotal = body.length;
+          return { ok: true, items: items };
+        }, function (error) {
+          if (retry) return requestCategory(false);
+          return { ok: false, items: [], error: error && error.message === 'timeout' ?
+            'Tempo esgotado ao carregar categoria. Tente novamente.' :
+            'Falha de rede ao carregar categoria. Verifique a conexão da TV.' };
+        });
+      }
+      return requestCategory(true);
     },
 
     /* Busca no catálogo inteiro: baixa a lista completa de cada tipo uma vez
