@@ -3,6 +3,8 @@
 (function (EP) {
   'use strict';
   EP.I18N_EN = {
+    "Recém-adicionado": "Recently added",
+    "{0} min restantes": "{0} min left",
     "Conferindo a licença · {0}": "Checking the license · {0}",
     "Conectando ao servidor · {0}": "Connecting to the server · {0}",
     "Carregando o catálogo · {0}": "Loading the catalog · {0}",
