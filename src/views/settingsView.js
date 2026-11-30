@@ -31,6 +31,7 @@
   var RAIL = [
     { id: 'lists', title: 'Listas', icon: 'grid' },
     { id: 'playback', title: 'Reprodução', icon: 'play' },
+    { id: 'smartConnection', title: 'Smart Connection', icon: 'info' },
     { id: 'parental', title: 'Controle parental', icon: 'lock' },
     { id: 'categories', title: 'Categorias visíveis', icon: 'grid' },
     { id: 'language', title: 'Idioma', icon: 'language' },
@@ -92,7 +93,11 @@
     S.label(play, { x: CX, y: 58, w: 1000, h: 46, text: 'Reprodução', size: 34, weight: 700 });
     S.label(play, { x: CX, y: 106, w: 1000, h: 26, text: 'Como o player se comporta em canais, filmes e séries', size: 20, color: '0x8C97A8FF' });
     S.label(play, { x: CX, y: 160, w: 600, h: 26, text: 'Reprodução', size: 20, color: '0x8C97A8FF' });
-    S.label(play, { x: CX, y: 392 + (EP.AVPlayVideo ? 80 : 0), w: 600, h: 26, text: 'Conexão', size: 20, color: '0x8C97A8FF' });
+    var smart = this.smartPanel = S.group(hub, { className: 'layer', visible: false });
+    S.label(smart, { x: CX, y: 58, w: 1000, h: 46, text: 'Smart Connection', size: 34, weight: 700 });
+    S.label(smart, { x: CX, y: 106, w: 1000, h: 26, text: 'DNS e estabilidade da conexão direta', size: 20, color: '0x8C97A8FF' });
+    S.label(smart, { x: CX, y: 160, w: 600, h: 26, text: 'Conexão', size: 20, color: '0x8C97A8FF' });
+    this.smartRows = [];
     this.playRows = [];
     var defs = [
       { id: 'format', title: 'Formato ao vivo', sub: 'OK alterna entre Automático, HLS e TS', y: 190 },
@@ -103,20 +108,21 @@
     var shift = EP.AVPlayVideo ? 80 : 0;
     for (i = 0; i < defs.length; i++) {
       var d = defs[i];
-      if (d.id === 'dns') d.y += shift;
-      var row = el(play, { x: CX - 20, y: d.y, w: RIGHT - CX + 40, h: 74, className: 'set-row' });
+      if (d.id === 'dns') d.y = 190;
+      var row = el(d.id === 'dns' ? smart : play, { x: CX - 20, y: d.y, w: RIGHT - CX + 40, h: 74, className: 'set-row' });
       S.label(row, { x: 20, y: 10, w: 1100, h: 30, size: 22, weight: 600, text: d.title });
       S.label(row, { x: 20, y: 40, w: 1100, h: 26, size: 19, color: '0x8C97A8FF', text: d.sub });
       var value = S.label(row, { x: RIGHT - CX - 240, y: 0, w: 240, h: 74, size: 22, weight: 500, align: 'right', valign: 'center' });
       var toggle = el(row, { x: RIGHT - CX - 22, y: 22, w: 46, h: 28, visible: false, className: 'set-switch' });
       if (d.id !== 'dns') el(play, { x: CX, y: d.y + 76, w: RIGHT - CX, h: 1, css: 'background:rgba(238,242,248,0.07)' });
-      (function (index) { row.addEventListener('click', function () { self.zone = 'content'; self.contentIndex = index; self.render(); self.activateContent(); }); }(i));
-      this.playRows.push({ id: d.id, row: row, value: value, toggle: toggle });
+      var targetRows = d.id === 'dns' ? this.smartRows : this.playRows;
+      (function (index) { row.addEventListener('click', function () { self.zone = 'content'; self.contentIndex = index; self.render(); self.activateContent(); }); }(targetRows.length));
+      targetRows.push({ id: d.id, row: row, value: value, toggle: toggle });
     }
     this.dnsChips = [];
     var modes = ['auto', 'google', 'cloudflare', 'off'], cx = CX;
     for (i = 0; i < modes.length; i++) {
-      var chip = el(play, { x: cx, y: 512 + (EP.AVPlayVideo ? 80 : 0), h: 50, className: 'set-chip', text: (EP.Dns ? EP.Dns.LABELS[modes[i]] : modes[i]) });
+      var chip = el(smart, { x: cx, y: 280, h: 50, className: 'set-chip', text: (EP.Dns ? EP.Dns.LABELS[modes[i]] : modes[i]) });
       var cw = [158, 116, 148, 144][i];
       chip.style.width = cw + 'px'; chip.style.webkitJustifyContent = 'center'; chip.style.justifyContent = 'center';
       this.dnsChips.push({ mode: modes[i], node: chip });
@@ -197,7 +203,7 @@
 
   SettingsView.prototype.contentCount = function () {
     var id = RAIL[this.selected].id;
-    return id === 'lists' ? this.listButtons.length : id === 'playback' ? this.playRows.length : 0;
+    return id === 'lists' ? this.listButtons.length : id === 'playback' ? this.playRows.length : id === 'smartConnection' ? this.smartRows.length : 0;
   };
 
   SettingsView.prototype.render = function () {
@@ -209,7 +215,8 @@
     }
     S.show(this.listsPanel, id === 'lists');
     S.show(this.playPanel, id === 'playback');
-    S.show(this.otherPanel, id !== 'lists' && id !== 'playback');
+    S.show(this.smartPanel, id === 'smartConnection');
+    S.show(this.otherPanel, id !== 'lists' && id !== 'playback' && id !== 'smartConnection');
     var info = this.info || {}, name = info.name || 'Minha lista';
     // Listas
     this.avatar.textContent = name.charAt(0).toUpperCase();
@@ -238,6 +245,11 @@
       if (isToggle) S.toggle(r.toggle, 'on', EP.ChannelGroups.enabled());
       S.toggle(r.row, 'focused', f && this.zone === 'content' && id === 'playback' && i === this.contentIndex);
     }
+    for (i = 0; i < this.smartRows.length; i++) {
+      var sr = this.smartRows[i];
+      sr.value.textContent = this.value(sr.id);
+      S.toggle(sr.row, 'focused', f && this.zone === 'content' && id === 'smartConnection' && i === this.contentIndex);
+    }
     var mode = EP.Dns ? EP.Dns.mode() : 'auto';
     for (i = 0; i < this.dnsChips.length; i++) S.toggle(this.dnsChips[i].node, 'selected', this.dnsChips[i].mode === mode);
     // Demais
@@ -248,7 +260,7 @@
   /* OK no menu: Listas/Reprodução entram no conteúdo; o resto abre a página. */
   SettingsView.prototype.activate = function () {
     var id = RAIL[this.selected].id;
-    if (id === 'lists' || id === 'playback') { this.zone = 'content'; this.contentIndex = 0; this.render(); return; }
+    if (id === 'lists' || id === 'playback' || id === 'smartConnection') { this.zone = 'content'; this.contentIndex = 0; this.render(); return; }
     if (id === 'language') { this.events.emit('action', 'language'); return; }
     this.showPage(id);
   };
@@ -261,7 +273,7 @@
       this.events.emit('action', action);
       return;
     }
-    var row = this.playRows[this.contentIndex].id;
+    var row = (id === 'smartConnection' ? this.smartRows : this.playRows)[this.contentIndex].id;
     if (row === 'join') {
       var on = !EP.ChannelGroups.enabled();
       EP.ChannelGroups.setEnabled(on);
