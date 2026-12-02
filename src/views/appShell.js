@@ -72,7 +72,7 @@
     v[SETTINGS].events.on('action', function (action) { self.onSettingsAction(action); });
     v[SETTINGS].events.on('visibilityChanged', function () { self.onVisibilityChanged(); });
     var d = this.detailView, p = this.playerView;
-    d.events.on('closeRequested', function () { d.show(false); self.refreshCurrent(true); });
+    d.events.on('closeRequested', function () { d.show(false); self.refreshCurrent(true); var view = self.views[self.selectedIndex]; if (view.restoreFocus) view.restoreFocus(self.detailReturnFocus); self.detailReturnFocus = null; });
     d.events.on('selectedItem', function (item) { self.openCatalogItem(item); });
     d.events.on('playRequested', function (item) { self.playCatalogItem(item, LS.resumePositionFor(item)); });
     d.events.on('trailerRequested', function (t) {
@@ -641,6 +641,10 @@
 
   AppShell.prototype.openCatalogItem = function (item) {
     if (!item) return;
+    if (!this.detailView.isVisible()) {
+      var source = this.views[this.selectedIndex];
+      this.detailReturnFocus = source.captureFocus ? source.captureFocus() : null;
+    }
     this.detailView.setItem(item, this.similarTo(item));
     this.detailView.show(true);
     this.reloadDetailMetadata();
