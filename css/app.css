@@ -242,7 +242,7 @@ video.sg-video::-webkit-media-controls { display: none !important; }
 @keyframes status-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
 /* Splash de abertura (splash_fhd do Roku): cobre a tela até o app ficar pronto */
-#boot-splash { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 100; background: #05070b url(../images/splash.jpg) center / cover no-repeat; transition: opacity 320ms ease-out; }
+#boot-splash { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 100; background: #05070b url(../images/splash.jpg?v=ep-splash-2) center / cover no-repeat; transition: opacity 320ms ease-out; }
 #boot-splash.hidden { opacity: 0; }
 
 /* ---------- 1.1.0: páginas premium (Ajustes, Controle parental,
