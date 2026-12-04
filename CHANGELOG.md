@@ -1,3 +1,8 @@
+# 1.2.6 — 04/12/2026
+
+- **Lista vencida**: quando o servidor não devolve o JSON do Xtream (corpo vazio, "null", um texto ou avisos do PHP antes do JSON), o app não diz mais "A resposta não é uma lista". Ele lê o JSON mesmo com lixo em volta (status Expired → "A lista venceu em dd/mm/aaaa"), reconhece textos como "expired"/"vencida", e testa o servidor com um usuário falso: se ele responder como Xtream, mostra **"A lista venceu ou foi bloqueada"** (fale com a sua revenda). Endereço errado continua "A resposta não é uma lista". Vale também para links M3U get.php vazios.
+- Teste: `tests/list-expired.test.cjs`.
+
 # 1.2.5 — 2026-11-27
 
 - **DNS seguro** (anti-bloqueio de DNS da operadora; especificação `claude/dns-alternativo.md` do Projeto). Novo `src/core/dns.js` (`EP.Dns`, ES5): quando um pedido `http://` à lista falha por erro de rede, a TV pergunta o IP ao Google (`https://8.8.8.8/resolve`), à Cloudflare (`https://1.1.1.1/dns-query`) e ao Portal (função `dns-resolve`), descarta respostas de bloqueio (`0.0.0.0`, `127.x`) e repete o mesmo endereço pelo IP; se funcionar, o servidor fica marcado por 6 h (cache em `localStorage`). `EP.Http.get` (`src/core/http.js`) tenta pelo IP antes de desistir. Pedido do dono do servidor: nada passa por servidor de terceiros, a conexão sai da TV.
