@@ -3,6 +3,17 @@
 (function (EP) {
   'use strict';
   EP.I18N_EN = {
+    // Teclas em destaque da TV ao Vivo e do player (Roku 1.1.23)
+    "Prévia automática na TV ao Vivo, teclas OK e azul (favoritar) em destaque e troca de canal ▲▼ sem abrir cada toque.": "Automatic preview in Live TV, OK and blue (favorite) keys highlighted, and ▲▼ channel switching without opening every press.",
+    "Tela cheia": "Full screen",
+    "Favoritar este canal": "Add to favorites",
+    "Tirar dos favoritos": "Remove from favorites",
+    "Adicionado aos favoritos": "Added to favorites",
+    "Removido dos favoritos": "Removed from favorites",
+    "Favoritar ou rever programas": "Favorite or replay programs",
+    "Favorito · rever programas": "Favorite · replay programs",
+    "Favoritar": "Favorite",
+    "Abrindo canal…": "Opening channel…",
     'Velocidade': 'Speed',
     'Legendas · Desativadas': 'Subtitles · Off',
     'Áudio · {0}': 'Audio · {0}',

@@ -48,6 +48,8 @@
 
   AppShell.prototype.bindViews = function () {
     var self = this, v = this.views;
+    // A prévia automática da TV ao Vivo não começa com o player em tela cheia por cima.
+    v[LIVE].playerVisible = function () { return self.playerView.isVisible(); };
     var openOrPlay = function (item) { if (item.type === 'live') self.playLiveItem(item, [item], 0); else self.openCatalogItem(item); };
     v[HOME].events.on('navigate', function (index) { self.openSection(index); });
     v[HOME].events.on('playRequested', function (item) { self.playCatalogItem(item, LS.resumePositionFor(item)); });
@@ -98,6 +100,15 @@
     // Outra fonte do mesmo canal (botão Fonte ou troca automática quando não abre).
     p.events.on('sourceRequested', function (r) { self.playLiveItem(r.item, p.content.liveQueue, p.content.liveIndex, false, r.tried); });
     p.events.on('favoriteRequested', function (r) {
+      // Linha agrupada (FHD/HD/SD): o favorito do player vale para todas as fontes, como na lista.
+      var sources = p.content && p.content.sources;
+      if (sources && sources.length > 1 && EP.find(sources, function (x) { return x.id === r.id; })) {
+        var state = LS.load(), any = false, i;
+        for (i = 0; i < sources.length; i++) if (LS.contains(state.favorites, sources[i].id)) any = true;
+        for (i = 0; i < sources.length; i++) state.favorites = any ? LS.remove(state.favorites, sources[i].id) : LS.upsert(state.favorites, sources[i]);
+        LS.save(state);
+        return;
+      }
       var item = self.resolveCatalogItem(r);
       if (item) LS.toggle('favorites', item);
     });

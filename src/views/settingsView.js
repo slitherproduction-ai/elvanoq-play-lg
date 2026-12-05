@@ -433,6 +433,7 @@
 
   /* ---------- Sobre ---------- */
   var NEWS = [
+    'Prévia automática na TV ao Vivo, teclas OK e azul (favoritar) em destaque e troca de canal ▲▼ sem abrir cada toque.',
     'Player ao vivo: OK em Fonte abre a lista de qualidades, e o foco continua no botão depois da troca.',
     'DNS seguro: se a sua internet não encontrar o servidor da lista, a TV descobre o endereço pelo Google, pela Cloudflare ou pelo Portal e conecta mesmo assim.',
     'Quem entra pelo código do servidor não precisa digitar de novo: o Bem-vindo de volta entra sozinho na lista.',

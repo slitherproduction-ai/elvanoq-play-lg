@@ -571,3 +571,15 @@ video.sg-video::-webkit-media-controls { display: none !important; }
     linear-gradient(135deg, rgba(47,123,255,0.10), rgba(7,11,20,0) 60%),
     linear-gradient(155deg, #0F1A31 0%, rgba(15,26,49,0.35) 32%, #070B14 70%);
 }
+
+/* Teclas em destaque embaixo da prévia da TV ao Vivo e no player (Roku 1.1.23):
+   [OK] Tela cheia   [botão azul] ♡ Favoritar este canal */
+.key-hints { position: absolute; display: flex; align-items: center; gap: 12px; height: 40px; font-size: 21px; color: #b8c1ce; white-space: nowrap; }
+.key-hints .kh-ok { min-width: 56px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1.5px solid rgba(238, 242, 248, 0.35); box-sizing: border-box; color: #eef2f8; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.key-hints .kh-blue, .zap-hint .kh-blue { display: inline-block; width: 46px; height: 30px; border-radius: 8px; background: #2f6bff; box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.28); flex: none; }
+.key-hints .kh-blue { margin-left: 22px; }
+.key-hints .kh-heart, .zap-hint .kh-heart { display: flex; width: 20px; height: 20px; color: #eef2f8; flex: none; }
+.key-hints .kh-heart.on, .zap-hint .kh-heart.on { color: #ff5a5f; }
+.key-hints .kh-fav, .zap-hint .kh-fav { color: #eef2f8; font-weight: 600; }
+.key-hints .kh-fav.toast { color: #7fb2ff; }
+.zap-hint .kh-blue { margin-left: 26px; }
