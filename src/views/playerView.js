@@ -89,6 +89,13 @@
     var zapKeys = document.createElement('div'); zapKeys.className = 'zap-keys'; zapKeys.textContent = '▲\n▼';
     var zapText = document.createElement('span'); zapText.textContent = 'Trocar de canal';
     this.zapHint.appendChild(zapKeys); this.zapHint.appendChild(zapText);
+    // Botão azul de favoritar em destaque, como embaixo da prévia da TV ao Vivo.
+    var zapBlue = document.createElement('span'); zapBlue.className = 'kh-blue';
+    this.zapFavHeart = document.createElement('span'); this.zapFavHeart.className = 'kh-heart heart-outline';
+    this.zapFavHeart.appendChild(EP.icon('heart', 20));
+    this.zapFavText = document.createElement('span'); this.zapFavText.className = 'kh-fav'; this.zapFavText.textContent = 'Favoritar';
+    this.zapHint.appendChild(zapBlue); this.zapHint.appendChild(this.zapFavHeart); this.zapHint.appendChild(this.zapFavText);
+    this.zapHint.style.width = 'auto';
     // Lista de qualidade/fonte: OK em Fonte abre as opções logo acima do botão.
     this.sourcePanel = S.group(osd, { visible: false });
     this.sourcePanelBox = S.el(this.sourcePanel, { x: 944, y: 640, w: 400, className: 'source-panel' });
@@ -234,6 +241,7 @@
   /* content: { streamUrl, id, title, category, resumePosition, persistEnabled,
    *            skipIntroEnd, nextEpisode, liveQueue, liveIndex, liveGuide } */
   PlayerView.prototype.play = function (content) {
+    clearTimeout(this.zapTimer); this.zapIndex = -1;
     this.content = content;
     if (EP.Telemetry) EP.Telemetry.startSession();
     this.waitingAt = 0; this.failSince = 0; this.stallSince = 0;
@@ -359,6 +367,12 @@
   /* Ao vivo: programa atual (à esquerda) e "A seguir · 19:30 Título" (à direita). */
   PlayerView.prototype.renderLiveGuide = function () {
     var guide = this.content && this.content.liveGuide;
+    // O programa atual acabou: o "a seguir" vira o atual (antes ficava o título velho
+    // e a barra cheia até trocar de canal).
+    var nowSec = Math.floor((EP.Clock ? EP.Clock.now() : Date.now()) / 1000);
+    if (guide && guide.now && guide.now.stopSec && guide.now.stopSec <= nowSec) {
+      guide = this.content.liveGuide = { now: guide.next && (!guide.next.stopSec || guide.next.stopSec > nowSec) ? guide.next : null, next: null };
+    }
     if (!this.isLive() || !guide || !guide.now) { S.show(this.liveGuideLabel, false); S.show(this.liveNextLabel, false); return; }
     this.liveGuideLabel.textContent = guide.now.title || '';
     this.liveNextLabel.textContent = guide.next ? 'A seguir · ' + G.programmeLabel(guide.next, ' ') : '';
@@ -617,7 +631,7 @@
     }
     if (key === 'options' && this.isLive()) {
       this.events.emit('favoriteRequested', { id: this.content.id, title: this.content.title, category: this.content.category });
-      this.hint.textContent = LS.isFavorite(this.content.id) ? 'Adicionado aos favoritos.' : 'Removido dos favoritos.';
+      this.hint.textContent = this.isLiveFavorite() ? 'Adicionado aos favoritos.' : 'Removido dos favoritos.';
       this.showOsd();
       return true;
     }
@@ -630,6 +644,7 @@
   PlayerView.prototype.hasSource = function () { return !!this.video.querySelector('source'); };
 
   PlayerView.prototype.close = function () {
+    clearTimeout(this.zapTimer); this.zapIndex = -1;
     this.persistProgress(false);
     this.stopPlayback();
     S.show(this.root, false);
@@ -655,11 +670,36 @@
     }
   };
 
+  /* ▲/▼ seguidos se acumulam e só o canal final abre, 0,4 s depois do último
+   * toque (antes cada toque abria uma conexão; listas de 1 tela recusavam). */
   PlayerView.prototype.switchLiveChannel = function (delta) {
+    var c = this.content, self = this;
+    var base = this.zapIndex >= 0 ? this.zapIndex : c.liveIndex;
+    var next = Math.max(0, Math.min(c.liveQueue.length - 1, base + delta));
+    if (next === base) { this.hint.textContent = 'Não há outro canal nesta direção.'; this.showOsd(); return; }
+    clearTimeout(this.zapTimer);
+    if (next === c.liveIndex) { this.zapIndex = -1; this.showOsd(); this.title.textContent = c.title || ''; return; }
+    this.zapIndex = next;
+    var target = c.liveQueue[next] || {};
+    this.showOsd();
+    this.title.textContent = EP.displayTitle(target.group_title || target.title || '');
+    this.hint.textContent = 'Abrindo canal…';
+    this.zapTimer = setTimeout(function () {
+      var index = self.zapIndex;
+      self.zapIndex = -1;
+      if (index < 0 || self.content !== c || !c.liveQueue[index]) return;
+      self.events.emit('channelRequested', { item: c.liveQueue[index], index: index });
+    }, 400);
+  };
+
+  /* Canal ao vivo (ou alguma qualidade da linha agrupada) nos favoritos. */
+  PlayerView.prototype.isLiveFavorite = function () {
     var c = this.content;
-    var next = Math.max(0, Math.min(c.liveQueue.length - 1, c.liveIndex + delta));
-    if (next === c.liveIndex) { this.hint.textContent = 'Não há outro canal nesta direção.'; this.showOsd(); return; }
-    this.events.emit('channelRequested', { item: c.liveQueue[next], index: next });
+    if (!c) return false;
+    if (LS.isFavorite(c.id)) return true;
+    var list = c.sources || [];
+    for (var i = 0; i < list.length; i++) if (LS.isFavorite(list[i].id)) return true;
+    return false;
   };
 
   PlayerView.prototype.showOsd = function () {
@@ -774,6 +814,12 @@
     var rowY = live ? 958 : 947, i;
     S.show(this.zapHint, live);
     S.move(this.zapHint, 81, 958);
+    if (live && this.zapFavText) {
+      var favOn = this.isLiveFavorite();
+      this.zapFavText.textContent = favOn ? 'Tirar dos favoritos' : 'Favoritar';
+      S.toggle(this.zapFavHeart, 'heart-outline', !favOn);
+      S.toggle(this.zapFavHeart, 'on', favOn);
+    }
     // Esquerda: −10 / play / +10.
     var leftX = 81;
     var leftOrder = [1, 0, 2];
@@ -795,7 +841,7 @@
     S.setButton(this.controlLabels[3], 'subtitles', 'Áudio e legendas');
     if (live) S.setButton(this.controlLabels[4], 'heart', '');
     else S.setButton(this.controlLabels[4], 'speed', this.speedLabel());
-    S.toggle(this.controlLabels[4], 'fav-on', live && LS.isFavorite(this.content && this.content.id));
+    S.toggle(this.controlLabels[4], 'fav-on', live && this.isLiveFavorite());
     // A dica de teclas antiga não existe no canvas.
     if (this.controls) this.controls.style.visibility = 'hidden';
     // Direita: Áudio, Legendas e (ao vivo com fontes) Fonte, alinhados à margem.
@@ -1003,7 +1049,7 @@
   /* Ao vivo: o coração da faixa de botões favorita o canal (igual à tecla de opções). */
   PlayerView.prototype.toggleFavoriteFromPill = function () {
     this.events.emit('favoriteRequested', { id: this.content.id, title: this.content.title, category: this.content.category });
-    this.hint.textContent = LS.isFavorite(this.content.id) ? 'Adicionado aos favoritos.' : 'Removido dos favoritos.';
+    this.hint.textContent = this.isLiveFavorite() ? 'Adicionado aos favoritos.' : 'Removido dos favoritos.';
     this.layoutControls();
   };
 

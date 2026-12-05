@@ -29,13 +29,26 @@
   };
 
   /* Programas conhecidos para o canal (pode ser [] enquanto carrega). */
+  /* Tira os programas que já acabaram (o guia fica em memória por horas no
+   * XMLTV e até 10 min no get_short_epg): o "Agora" não mostra programa velho. */
+  function current(list) {
+    if (!list || !list.length) return list || [];
+    var now = Math.floor((EP.Clock ? EP.Clock.now() : Date.now()) / 1000), out = [];
+    for (var i = 0; i < list.length; i++) if (!list[i].stopSec || list[i].stopSec > now) out.push(list[i]);
+    return out.length === list.length ? list : out;
+  }
+
   EpgService.prototype.programmes = function (item) {
     if (!item) return [];
     if (this.source && this.source.kind === 'xtream') {
       var cached = this.shortCache[item.stream_id];
-      return cached && Date.now() - cached.at < SHORT_TTL ? cached.list : [];
+      if (!cached || Date.now() - cached.at >= SHORT_TTL) return [];
+      var list = current(cached.list);
+      // Sobrou pouco guia: o próximo pedido busca a programação seguinte.
+      if (list !== cached.list) { cached.list = list; if (list.length < 2) cached.at = 0; }
+      return list;
     }
-    return (item.tvg_id && this.entries[item.tvg_id]) || [];
+    return current((item.tvg_id && this.entries[item.tvg_id]) || []);
   };
 
   /* Busca sob demanda (somente Xtream). onReady é chamado se chegou algo novo. */
