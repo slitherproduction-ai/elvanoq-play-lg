@@ -12,6 +12,12 @@
 - **Guia**: programas que já acabaram saem do "Agora" (o guia ficava horas na memória); no player, quando o programa termina, o "a seguir" vira o atual.
 - `?v=teclas-1` nos arquivos alterados.
 
+### Identidade EP (mesma versão) — as mesmas imagens do Samsung MSX / LG MSX e da Roku
+
+- `images/elvanoq-wordmark-white.png`, `elvanoq-logo-tagline.png` (EP + ELVANOQ PLAY), `elvanoq-mark.png` (símbolo EP) e `elvanoq-login-tv-backdrop.jpg` trocados pelos do MSX; símbolo do Bem-vindo de volta no tamanho do MSX (112 px).
+- Ícone do app com a identidade EP e o nome ELVANOQ Play (como o da Roku).
+- `?v=ep-20261202` nos endereços das imagens e `?v=ep-1` nos arquivos alterados (a TV não fica com o logo antigo em cache).
+
 # 1.2.5 — 2026-11-27
 
 - **DNS seguro** (anti-bloqueio de DNS da operadora; especificação `claude/dns-alternativo.md` do Projeto). Novo `src/core/dns.js` (`EP.Dns`, ES5): quando um pedido `http://` à lista falha por erro de rede, a TV pergunta o IP ao Google (`https://8.8.8.8/resolve`), à Cloudflare (`https://1.1.1.1/dns-query`) e ao Portal (função `dns-resolve`), descarta respostas de bloqueio (`0.0.0.0`, `127.x`) e repete o mesmo endereço pelo IP; se funcionar, o servidor fica marcado por 6 h (cache em `localStorage`). `EP.Http.get` (`src/core/http.js`) tenta pelo IP antes de desistir. Pedido do dono do servidor: nada passa por servidor de terceiros, a conexão sai da TV.
