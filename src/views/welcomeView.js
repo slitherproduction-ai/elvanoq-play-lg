@@ -38,7 +38,7 @@
     root.style.cssText += ';width:1920px;height:1080px;z-index:46;background:#080B11;overflow:hidden';
     var box = this.box = el('div', 'position:absolute;left:0;top:0;width:1324px;height:745px;font-family:Inter,sans-serif;color:#EEF2F8;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transform:scale(1.4502);transform:scale(1.4502);overflow:hidden');
     root.appendChild(box);
-    box.appendChild(el('div', 'position:absolute;left:0;top:0;right:0;bottom:0;background:url(images/elvanoq-login-tv-backdrop.jpg) center 30%/cover no-repeat;opacity:0.32;-webkit-filter:saturate(0.6);filter:saturate(0.6)'));
+    box.appendChild(el('div', 'position:absolute;left:0;top:0;right:0;bottom:0;background:url(images/elvanoq-login-tv-backdrop.jpg?v=ep-20261202) center 30%/cover no-repeat;opacity:0.32;-webkit-filter:saturate(0.6);filter:saturate(0.6)'));
     box.appendChild(el('div', 'position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 38%,rgba(8,11,17,0.55),#080B11 75%)'));
     var col = el('div', 'position:absolute;left:0;top:0;width:1324px;height:745px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;padding-top:120px;box-sizing:border-box');
     box.appendChild(col);
@@ -53,7 +53,7 @@
         '<div style="position:absolute;left:108px;top:8px;width:8px;height:8px;border-radius:4px;background:#EEF2F8"></div>' +
         '<div style="position:absolute;left:84px;top:10px;width:24px;height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(238,242,248,0),rgba(238,242,248,0.55))"></div>' +
       '</div>' +
-      '<div style="position:absolute;left:80px;top:80px;width:64px;height:64px;background:url(images/elvanoq-mark.png) center/contain no-repeat"></div>';
+      '<div style="position:absolute;left:56px;top:56px;width:112px;height:112px;background:url(images/elvanoq-mark.png?v=ep-20261202) center/contain no-repeat"></div>';
     col.appendChild(ring);
     this.progress = ring.querySelector('.wbp');
     this.comet = ring.querySelector('.wb-comet2');
